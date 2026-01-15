@@ -4,40 +4,41 @@ A simple, meter-based to-do list built with Electron and React.
 
 ![todometer](assets/screenshot.png)
 
-## DevOps Implementation
+# AWS CodeBuild & ECS Deployment Setup
 
-This repository highlights the **DevOps transformation** of the todometer application, focusing on containerization, automation, and build optimization.
+This project is configured to be built and deployed using AWS CodeBuild and Amazon ECS. The pipeline is defined in `buildspec.yml`.
 
-### Key Features
+## Prerequisites
 
-- **Dockerized Application**: Fully containerized React/Electron application.
-- **Multi-Stage Build**: Optimized `Dockerfile` that uses `node:20` for building and `node:alpine` for the final runtime, reducing image size from **~2.5GB to <200MB**.
-- **Build Caching**: Implemented Docker BuildKit cache mounts (`--mount=type=cache`) to speed up dependency installation and Electron rebuilding.
-- **CI/CD Pipeline**: Automated Generic Webhook Trigger Jenkins pipeline for Build, Test, and Deployment.
+1.  **Amazon ECR Repository**: You must have an Elastic Container Registry (ECR) repository created to store your Docker images.
+2.  **Amazon ECS Service**: You should have an ECS Cluster and Service running.
+3.  **CodeBuild Project**: A CodeBuild project setup to build this source code.
 
-### Docker Build Process
+## CodeBuild Environment Variables
 
-The `Dockerfile` employs a multi-stage approach:
-1.  **Build Stage**: Installs system dependencies, caches npm modules, tests, and builds the static assets.
-2.  **Runtime Stage**: Uses a lightweight Alpine image to serve the application using `serve`, ensuring minimal footprint.
+You need to set the following Environment Variables in your AWS CodeBuild project settings:
 
-**Build & Run Locally:**
+| Variable Name | Description | Example |
+| :--- | :--- | :--- |
+| `AWS_ACCOUNT_ID` | Your 12-digit AWS Account ID | `123456789012` |
+| `IMAGE_REPO_NAME` | The name of your ECR repository | `my-app-repo` |
+| `CONTAINER_NAME` | The container name defined in your ECS Task Definition | `my-app-container` |
 
-```bash
-# Build the image
-docker build -t todometer-app .
+## Pipeline Flow
 
-# Run the container (Mapped to port 8090)
-docker run -d -p 8090:80 --name todometer-container todometer-app
-```
+1.  **Pre_build**:
+    *   Logs in to Amazon ECR.
+    *   Sets up repository URI and Image Tag (using Git commit hash).
+2.  **Build**:
+    *   Runs `docker build`.
+    *   **Note**: The included `Dockerfile` runs unit tests (`npm run test`) during the build stage. If tests fail, the build will fail, preventing deployment.
+3.  **Post_build**:
+    *   Pushes the `latest` and commit-hashed images to ECR.
+    *   Generates `imagedefinitions.json`.
 
-### Jenkins Pipeline
+## ECS Deployment
 
-The `Jenkinsfile` defines the CI/CD workflow:
-1.  **Checkout**: Pulls the latest code.
-2.  **Build & Test**: Builds the Docker image and runs unit tests (`vitest`) inside the build process.
-3.  **Deploy**: Auto-deploys the container to the host using a fixed port (`8090`).
-
-#### Prerequisites for Jenkins Agent:
-- Docker installed and running.
-- Unix or Windows agent (Pipeline supports both environments).
+The `buildspec.yml` produces an artifact named `imagedefinitions.json`.
+*   In **AWS CodePipeline**, add a "Deploy" stage using **Amazon ECS**.
+*   Select "Amazon ECS" as the deploy provider.
+*   Input the file `imagedefinitions.json` as the input artifact for the deploy stage.
