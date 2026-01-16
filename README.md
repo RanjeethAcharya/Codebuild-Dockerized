@@ -2,7 +2,7 @@
 
 A simple, meter-based to-do list built with Electron and React.
 
-![todometer](assets/screenshot.png)
+![todometer](TodoMeter/assets/screenshot.png)
 
 # AWS CodeBuild & ECS Deployment Setup
 
