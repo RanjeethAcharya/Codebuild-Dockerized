@@ -59,6 +59,8 @@ The task definition describes how the container should run (CPU, Memory, Image, 
 
 The service ensures your desired number of tasks are running and (optionally) attaches a Load Balancer.
 
+> **Crucial for Pipeline**: You **must** create a Service for AWS CodePipeline to work. The pipeline deploys by acting as a "rolling update" to an existing service. It cannot deploy to a standalone task.
+
 1.  Go to your Cluster (`todometer-cluster`).
 2.  Under the **Services** tab, click **Create**.
 3.  **Compute configuration**: Launch type -> Fargate.
