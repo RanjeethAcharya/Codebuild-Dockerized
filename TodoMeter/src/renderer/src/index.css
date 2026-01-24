@@ -1,8 +1,8 @@
 body {
 	margin: 0;
 	padding: 0;
-	background: var(--bg);
-	color: var(--font-color);
+	background: #ffffff;
+	color: #000000;
 	font-family: "Helvetica", "Arial", sans-serif;
 	font-weight: lighter;
 	overflow-y: scroll;
