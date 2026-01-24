@@ -1,9 +1,0 @@
-.git
-.gitignore
-node_modules
-dist
-build
-coverage
-.electron-vendors.cache.json
-.DS_Store
-*.log
