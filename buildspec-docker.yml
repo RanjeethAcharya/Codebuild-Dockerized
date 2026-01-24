@@ -3,7 +3,7 @@ version: 0.2
 env:
   variables:
     DOCKERHUB_USERNAME: "ranjeeth3302"
-    IMAGE_REPO_NAME: "react-landing-page"
+    IMAGE_REPO_NAME: "landing"
 
 phases:
   pre_build:
